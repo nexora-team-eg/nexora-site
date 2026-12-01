@@ -1,5 +1,5 @@
 // Vercel serverless version of POST /api/contact (same behavior as server.js).
-const CONTACT_EMAIL = process.env.CONTACT_EMAIL || 'mahmoudsherif553@gmail.com';
+const CONTACT_EMAIL = process.env.CONTACT_EMAIL || 'nexorateam782@gmail.com';
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
