@@ -217,3 +217,17 @@ body {
   .hero { padding: 80px 0 70px; }
   .section { padding: 60px 0; }
 }
+
+.pay-method-active {
+  border-color: var(--cyan);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.pay-method-name { font-weight: 700; }
+.pay-method-number {
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  color: var(--cyan);
+}
