@@ -5,7 +5,7 @@ const app = express();
 const PORT = process.env.PORT || 3000;
 
 // Where contact form messages are delivered. Set CONTACT_EMAIL on the host.
-const CONTACT_EMAIL = process.env.CONTACT_EMAIL || 'mahmoudsherif553@gmail.com';
+const CONTACT_EMAIL = process.env.CONTACT_EMAIL || 'nexorateam782@gmail.com';
 
 app.use(express.json({ limit: '100kb' }));
 app.use(express.static(path.join(__dirname, 'public')));
