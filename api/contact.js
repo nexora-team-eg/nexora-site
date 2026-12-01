@@ -24,7 +24,10 @@ module.exports = async (req, res) => {
         _captcha: 'false'
       })
     });
-    if (!forward.ok) return res.status(502).json({ ok: false, error: 'forward_failed' });
+    if (!forward.ok) {
+      const body = await forward.text().catch(() => '');
+      return res.status(502).json({ ok: false, error: 'forward_failed', fs_status: forward.status, fs_body: body.slice(0, 300) });
+    }
     return res.status(200).json({ ok: true });
   } catch (err) {
     return res.status(502).json({ ok: false, error: 'forward_failed' });
