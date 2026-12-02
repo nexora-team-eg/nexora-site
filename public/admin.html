@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>لوحة الإدارة - Nexora</title>
+  <link rel="stylesheet" href="/styles.css?v=3">
+  <style>
+    .admin-wrap { max-width: 900px; margin: 60px auto; padding: 0 20px; }
+    .admin-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1); border-radius: 14px; padding: 28px; }
+    .admin-card h1 { font-size: 1.5rem; margin-bottom: 18px; }
+    .admin-login input { width: 100%; padding: 12px 14px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.15); background: rgba(0,0,0,0.25); color: #fff; font-size: 1rem; margin-bottom: 12px; box-sizing: border-box; }
+    .admin-login button { padding: 12px 28px; border: none; border-radius: 10px; background: #19b8d8; color: #06222b; font-weight: 700; font-size: 1rem; cursor: pointer; }
+    .admin-login button:disabled { opacity: 0.6; cursor: default; }
+    .admin-err { color: #ff7b7b; margin-top: 10px; min-height: 1.2em; }
+    .admin-table-wrap { overflow-x: auto; }
+    table.admin-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+    table.admin-table th, table.admin-table td { border: 1px solid rgba(255,255,255,0.12); padding: 10px 12px; text-align: right; vertical-align: top; }
+    table.admin-table th { background: rgba(25,184,216,0.15); }
+    .admin-count { margin-bottom: 14px; opacity: 0.85; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="admin-wrap">
+    <div class="admin-card">
+      <h1>لوحة الإدارة — رسائل نموذج التواصل</h1>
+
+      <div class="admin-login" id="loginBox">
+        <input type="password" id="pw" placeholder="كلمة سر الإدارة" autocomplete="off">
+        <button id="go">دخول</button>
+        <div class="admin-err" id="err"></div>
+      </div>
+
+      <div id="dataBox" class="hidden">
+        <div class="admin-count" id="count"></div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr id="headRow"></tr></thead>
+            <tbody id="bodyRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var pw = document.getElementById('pw');
+      var go = document.getElementById('go');
+      var err = document.getElementById('err');
+      var loginBox = document.getElementById('loginBox');
+      var dataBox = document.getElementById('dataBox');
+      var countEl = document.getElementById('count');
+      var headRow = document.getElementById('headRow');
+      var bodyRows = document.getElementById('bodyRows');
+
+      function cell(text) {
+        var td = document.createElement('td');
+        td.textContent = text;
+        return td;
+      }
+
+      function load() {
+        err.textContent = '';
+        go.disabled = true;
+        fetch('/api/admin?key=' + encodeURIComponent(pw.value))
+          .then(function (r) { return r.json().then(function (d) { return { status: r.status, data: d }; }); })
+          .then(function (res) {
+            go.disabled = false;
+            if (!res.data || !res.data.ok) {
+              err.textContent = res.status === 401 ? 'كلمة السر غير صحيحة' : 'حدث خطأ، حاول مرة أخرى';
+              return;
+            }
+            loginBox.classList.add('hidden');
+            dataBox.classList.remove('hidden');
+            var headers = res.data.headers || [];
+            var rows = res.data.rows || [];
+            headRow.innerHTML = '';
+            headers.forEach(function (h) {
+              var th = document.createElement('th');
+              th.textContent = h;
+              headRow.appendChild(th);
+            });
+            bodyRows.innerHTML = '';
+            rows.forEach(function (r) {
+              var tr = document.createElement('tr');
+              r.forEach(function (c) { tr.appendChild(cell(c)); });
+              bodyRows.appendChild(tr);
+            });
+            countEl.textContent = 'عدد الرسائل: ' + rows.length;
+          })
+          .catch(function () {
+            go.disabled = false;
+            err.textContent = 'حدث خطأ في الاتصال، حاول مرة أخرى';
+          });
+      }
+
+      go.addEventListener('click', load);
+      pw.addEventListener('keydown', function (e) { if (e.key === 'Enter') load(); });
+    })();
+  </script>
+</body>
+</html>
