@@ -48,13 +48,21 @@ form.addEventListener('submit', async function (e) {
   submitBtn.textContent = 'بنبعت...';
 
   try {
-    var res = await fetch('/api/contact', {
+    // FormSubmit blocks server-side calls, so the browser posts directly.
+    var res = await fetch('https://formsubmit.co/ajax/nexorateam782@gmail.com', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ name: name, contact: contact, message: message })
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify({
+        name: name,
+        contact: contact,
+        message: message,
+        _subject: 'رسالة جديدة من موقع Nexora - ' + name,
+        _template: 'table',
+        _captcha: 'false'
+      })
     });
     var data = await res.json();
-    if (data.ok) {
+    if (res.ok && (data.success === 'true' || data.success === true || (data.message || '').indexOf('Activation') !== -1)) {
       status.classList.add('ok');
       status.textContent = 'وصلتنا رسالتك. هنرد عليك في أقرب وقت.';
       form.reset();
