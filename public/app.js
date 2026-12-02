@@ -71,3 +71,39 @@ form.addEventListener('submit', async function (e) {
     submitBtn.textContent = 'ابعت الرسالة';
   }
 });
+
+// Anonymous usage counters (no cookies, no IP, no personal data):
+// random visitor id kept in localStorage, event type, device class, referrer host.
+(function () {
+  var vid;
+  try {
+    vid = localStorage.getItem('nx_vid');
+    if (!vid) {
+      vid = Math.random().toString(36).slice(2, 12) + Date.now().toString(36);
+      localStorage.setItem('nx_vid', vid);
+    }
+  } catch (e) { vid = ''; }
+  var w = window.innerWidth;
+  var device = w < 720 ? 'mobile' : (w < 1100 ? 'tablet' : 'desktop');
+  var ref = '';
+  try { ref = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+  if (ref === location.hostname) ref = '';
+  function track(type) {
+    try {
+      var q = new URLSearchParams({ type: type, vid: vid, device: device, ref: ref, page: location.pathname });
+      fetch('/api/track?' + q.toString(), { keepalive: true }).catch(function () {});
+    } catch (e) {}
+  }
+  track('visit');
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a');
+    if (!a) return;
+    var href = a.getAttribute('href') || '';
+    if (href.indexOf('wa.me') !== -1) track('whatsapp_click');
+    else if (a.classList.contains('nav-cta') || a.classList.contains('btn-small')) track('cta_click');
+  });
+  var f = document.getElementById('contactForm');
+  if (f) f.addEventListener('submit', function () { setTimeout(function () {
+    if (document.getElementById('formStatus').classList.contains('ok')) track('form_submit');
+  }, 1500); });
+})();
