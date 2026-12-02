@@ -26,21 +26,21 @@ document.querySelectorAll('.card, .step, .work, .pay-method').forEach(function (
 
 // Contact form
 var form = document.getElementById('contactForm');
-var status = document.getElementById('formStatus');
+var statusEl = document.getElementById('formStatus');
 var submitBtn = document.getElementById('submitBtn');
 
 form.addEventListener('submit', async function (e) {
   e.preventDefault();
-  status.className = 'form-status';
-  status.textContent = '';
+  statusEl.className = 'form-status';
+  statusEl.textContent = '';
 
   var name = form.name.value.trim();
   var contact = form.contact.value.trim();
   var message = form.message.value.trim();
 
   if (!name || !contact || !message) {
-    status.classList.add('err');
-    status.textContent = 'املأ الخانات التلاتة الأول.';
+    statusEl.classList.add('err');
+    statusEl.textContent = 'املأ الخانات التلاتة الأول.';
     return;
   }
 
@@ -63,15 +63,15 @@ form.addEventListener('submit', async function (e) {
     });
     var data = await res.json();
     if (res.ok && (data.success === 'true' || data.success === true || (data.message || '').indexOf('Activation') !== -1)) {
-      status.classList.add('ok');
-      status.textContent = 'وصلتنا رسالتك. هنرد عليك في أقرب وقت.';
+      statusEl.classList.add('ok');
+      statusEl.textContent = 'وصلتنا رسالتك. هنرد عليك في أقرب وقت.';
       form.reset();
     } else {
       throw new Error('send failed');
     }
   } catch (err) {
-    status.classList.add('err');
-    status.textContent = 'حصلت مشكلة في الإرسال. جرب تاني أو كلمنا على واتساب.';
+    statusEl.classList.add('err');
+    statusEl.textContent = 'حصلت مشكلة في الإرسال. جرب تاني أو كلمنا على واتساب.';
   } finally {
     submitBtn.disabled = false;
     submitBtn.textContent = 'ابعت الرسالة';
