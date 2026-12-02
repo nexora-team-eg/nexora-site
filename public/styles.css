@@ -232,3 +232,16 @@ body {
   letter-spacing: 1px;
   color: var(--cyan);
 }
+
+.nav-links a.nav-admin {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 14px; border-radius: 999px;
+  border: 1px solid rgba(255,255,255,0.22);
+  background: rgba(255,255,255,0.05);
+  color: #e6edf7; font-size: 13px; font-weight: 600;
+  margin-inline-start: 6px;
+}
+.nav-links a.nav-admin:hover { border-color: var(--cyan); color: var(--cyan); }
+@media (max-width: 720px) {
+  .nav-links a.nav-admin { align-self: flex-start; margin: 10px 0 0; padding: 8px 16px; }
+}
