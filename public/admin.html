@@ -19,13 +19,28 @@
     table.admin-table th, table.admin-table td { border: 1px solid rgba(255,255,255,0.12); padding: 10px 12px; text-align: right; vertical-align: top; }
     table.admin-table th { background: rgba(25,184,216,0.15); }
     .admin-count { margin-bottom: 14px; opacity: 0.85; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 22px; }
+    .stat { background: rgba(25,184,216,0.08); border: 1px solid rgba(25,184,216,0.25); border-radius: 12px; padding: 14px; }
+    .stat b { display: block; font-size: 1.7rem; color: #19b8d8; }
+    .stat span { font-size: 0.85rem; opacity: 0.85; }
+    .chart { display: flex; align-items: flex-end; gap: 4px; height: 120px; margin: 8px 0 4px; }
+    .chart div { flex: 1; background: #19b8d8; border-radius: 3px 3px 0 0; min-height: 2px; position: relative; }
+    .chart div.sub { background: #f5b942; }
+    .chart-labels { display: flex; gap: 4px; font-size: 0.65rem; opacity: 0.7; direction: ltr; }
+    .chart-labels span { flex: 1; text-align: center; overflow: hidden; }
+    .admin-section-title { margin: 22px 0 8px; font-size: 1.1rem; }
+    .mini-list { display: flex; flex-wrap: wrap; gap: 8px; font-size: 0.9rem; }
+    .mini-list span { background: rgba(255,255,255,0.07); border-radius: 999px; padding: 4px 12px; }
+    .admin-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .admin-top a { color: #19b8d8; text-decoration: none; font-size: 0.9rem; }
     .hidden { display: none; }
   </style>
 </head>
 <body>
   <div class="admin-wrap">
     <div class="admin-card">
-      <h1>لوحة الإدارة — رسائل نموذج التواصل</h1>
+      <div class="admin-top"><a href="/">&rarr; رجوع للموقع</a></div>
+      <h1>لوحة الإدارة</h1>
 
       <div class="admin-login" id="loginBox">
         <input type="password" id="pw" placeholder="كلمة سر الإدارة" autocomplete="off">
@@ -34,6 +49,16 @@
       </div>
 
       <div id="dataBox" class="hidden">
+        <h2 class="admin-section-title">الإحصائيات</h2>
+        <div class="stats-grid" id="statsGrid"></div>
+        <div>زيارات آخر 14 يوم (أزرق) ورسائل التواصل (أصفر)</div>
+        <div class="chart" id="chart"></div>
+        <div class="chart-labels" id="chartLabels"></div>
+        <div class="admin-section-title">الأجهزة</div>
+        <div class="mini-list" id="devices"></div>
+        <div class="admin-section-title">مصادر الزيارات</div>
+        <div class="mini-list" id="refs"></div>
+        <h2 class="admin-section-title">رسائل نموذج التواصل</h2>
         <div class="admin-count" id="count"></div>
         <div class="admin-table-wrap">
           <table class="admin-table">
@@ -60,6 +85,52 @@
         var td = document.createElement('td');
         td.textContent = text;
         return td;
+      }
+
+      function renderStats(st) {
+        if (!st) return;
+        var grid = document.getElementById('statsGrid');
+        grid.innerHTML = '';
+        [
+          ['زيارات اليوم', st.visitsToday],
+          ['زوار اليوم', st.uniqueToday],
+          ['زيارات آخر 7 أيام', st.visits7],
+          ['زوار آخر 7 أيام', st.unique7],
+          ['إجمالي الزيارات', st.visitsTotal],
+          ['إجمالي الزوار', st.uniqueTotal],
+          ['رسائل التواصل (الكل)', st.submissionsTotal],
+          ['رسائل آخر 7 أيام', st.submissions7],
+          ['ضغطات واتساب', st.whatsappClicks],
+          ['ضغطات "كلمنا"', st.ctaClicks]
+        ].forEach(function (x) {
+          var d = document.createElement('div'); d.className = 'stat';
+          var b = document.createElement('b'); b.textContent = String(x[1] || 0);
+          var sp = document.createElement('span'); sp.textContent = x[0];
+          d.appendChild(b); d.appendChild(sp); grid.appendChild(d);
+        });
+        var chart = document.getElementById('chart'); chart.innerHTML = '';
+        var labs = document.getElementById('chartLabels'); labs.innerHTML = '';
+        var max = Math.max.apply(null, st.dailyVisits.concat(st.dailySubmissions).concat([1]));
+        st.labels.forEach(function (l, i) {
+          [['', st.dailyVisits[i]], ['sub', st.dailySubmissions[i]]].forEach(function (p) {
+            var bar = document.createElement('div');
+            bar.className = p[0];
+            bar.style.height = Math.max(2, Math.round((p[1] / max) * 118)) + 'px';
+            bar.title = l + ': ' + p[1];
+            chart.appendChild(bar);
+          });
+          var sp = document.createElement('span'); sp.textContent = l.slice(5); labs.appendChild(sp);
+        });
+        function fill(id, pairs) {
+          var el = document.getElementById(id); el.innerHTML = '';
+          if (!pairs.length) { el.textContent = 'لسه مفيش بيانات'; return; }
+          pairs.forEach(function (p) {
+            var s = document.createElement('span'); s.textContent = p[0] + ': ' + p[1]; el.appendChild(s);
+          });
+        }
+        var names = { mobile: 'موبايل', tablet: 'تابلت', desktop: 'كمبيوتر' };
+        fill('devices', Object.keys(st.devices || {}).map(function (k) { return [names[k] || k, st.devices[k]]; }));
+        fill('refs', (st.topReferrers || []).map(function (r) { return [r[0], r[1]]; }));
       }
 
       function load() {
@@ -90,6 +161,7 @@
               bodyRows.appendChild(tr);
             });
             countEl.textContent = 'عدد الرسائل: ' + rows.length;
+            renderStats(res.data.stats);
           })
           .catch(function () {
             go.disabled = false;
