@@ -48,27 +48,21 @@ form.addEventListener('submit', async function (e) {
   submitBtn.textContent = 'بنبعت...';
 
   try {
-    // FormSubmit blocks server-side calls, so the browser posts directly.
-    var res = await fetch('https://formsubmit.co/ajax/nexorateam782@gmail.com', {
+    // Submissions go to the company's Google Form (visible in Google Forms/Sheets).
+    var params = new URLSearchParams();
+    params.append('entry.317950186', name);
+    params.append('entry.823015468', contact);
+    params.append('entry.2038053109', message);
+    await fetch('https://docs.google.com/forms/d/e/1FAIpQLSfGn9xY6Xcd6JM8j6Z1gkePGK3jy4oFJVYifyw61yLm7mTT-Q/formResponse', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-      body: JSON.stringify({
-        name: name,
-        contact: contact,
-        message: message,
-        _subject: 'رسالة جديدة من موقع Nexora - ' + name,
-        _template: 'table',
-        _captcha: 'false'
-      })
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params.toString()
     });
-    var data = await res.json();
-    if (res.ok && (data.success === 'true' || data.success === true || (data.message || '').indexOf('Activation') !== -1)) {
-      statusEl.classList.add('ok');
-      statusEl.textContent = 'وصلتنا رسالتك. هنرد عليك في أقرب وقت.';
-      form.reset();
-    } else {
-      throw new Error('send failed');
-    }
+    // no-cors gives an opaque response; reaching here means the request went out.
+    statusEl.classList.add('ok');
+    statusEl.textContent = 'وصلتنا رسالتك. هنرد عليك في أقرب وقت.';
+    form.reset();
   } catch (err) {
     statusEl.classList.add('err');
     statusEl.textContent = 'حصلت مشكلة في الإرسال. جرب تاني أو كلمنا على واتساب.';
